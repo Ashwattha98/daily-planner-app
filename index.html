@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Daily Planner</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="header-left">
+                <h1 class="app-title">Advanced Daily Planner</h1>
+                <div class="date-display">
+                    <span id="current-date"></span>
+                </div>
+            </div>
+            <div class="header-stats">
+                <div class="stat-item">
+                    <span class="stat-number" id="planned-time">0h</span>
+                    <span class="stat-label">Planned</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="completion-rate">0%</span>
+                    <span class="stat-label">Complete</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="efficiency-score">0%</span>
+                    <span class="stat-label">Efficiency</span>
+                </div>
+            </div>
+            <button class="btn btn--primary" id="export-json-btn">
+                📤 Export JSON
+            </button>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="main-nav">
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-tab="daily-plan">
+                <span class="tab-icon">📅</span>
+                Daily Plan
+            </button>
+            <button class="nav-tab" data-tab="json-input">
+                <span class="tab-icon">📝</span>
+                JSON Input
+            </button>
+            <button class="nav-tab" data-tab="analysis">
+                <span class="tab-icon">📊</span>
+                Analysis
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        <!-- Daily Plan Tab -->
+        <div class="tab-content active" id="daily-plan-tab">
+            <div class="plan-header">
+                <h2>Daily Schedule</h2>
+                <div class="plan-controls">
+                    <select class="form-control" id="date-selector">
+                        <option value="today">Today</option>
+                        <option value="tomorrow">Tomorrow</option>
+                    </select>
+                    <button class="btn btn--outline btn--sm" id="add-time-slot">
+                        + Add Time Slot
+                    </button>
+                </div>
+            </div>
+
+            <div class="schedule-table-container">
+                <table class="schedule-table" id="schedule-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Time Slot</th>
+                            <th>Duration</th>
+                            <th>Domain</th>
+                            <th>Task/Focus</th>
+                            <th>Status</th>
+                            <th>Notes</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="schedule-tbody">
+                        <!-- Schedule rows will be dynamically inserted -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="plan-summary">
+                <div class="summary-card">
+                    <h4>Today's Summary</h4>
+                    <div class="summary-stats">
+                        <div class="summary-stat">
+                            <span class="stat-value" id="total-tasks-count">0</span>
+                            <span class="stat-text">Total Tasks</span>
+                        </div>
+                        <div class="summary-stat">
+                            <span class="stat-value" id="completed-tasks-count">0</span>
+                            <span class="stat-text">Completed</span>
+                        </div>
+                        <div class="summary-stat">
+                            <span class="stat-value" id="study-time-planned">0h</span>
+                            <span class="stat-text">Study Time</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- JSON Input Tab -->
+        <div class="tab-content" id="json-input-tab">
+            <div class="json-sections">
+                <!-- Evening Planning Section -->
+                <div class="json-section">
+                    <div class="json-header">
+                        <h3>🌙 Evening Planning</h3>
+                        <p class="json-description">Input your plan for the next day in JSON format</p>
+                    </div>
+                    <div class="json-input-container">
+                        <textarea 
+                            class="json-textarea" 
+                            id="evening-json-input"
+                            placeholder='Paste your evening planning JSON here...
+
+Example:
+{
+  "date": "2025-08-22",
+  "daily_plan": [
+    {
+      "task": "Morning Yoga",
+      "time_slot": "5:30 AM - 6:30 AM",
+      "duration_minutes": 60,
+      "domain": "You",
+      "priority": "High"
+    }
+  ],
+  "time_planned_minutes": 600,
+  "motivational_note": "Ready to crush today!"
+}'></textarea>
+                        <div class="json-controls">
+                            <button class="btn btn--primary" id="parse-evening-json">
+                                Parse & Save Plan
+                            </button>
+                            <button class="btn btn--outline" id="validate-evening-json">
+                                Validate JSON
+                            </button>
+                        </div>
+                        <div class="json-feedback" id="evening-json-feedback"></div>
+                    </div>
+                </div>
+
+                <!-- Day Wrap-up Section -->
+                <div class="json-section">
+                    <div class="json-header">
+                        <h3>🌅 Day Wrap-up</h3>
+                        <p class="json-description">Input your day completion data and reflections</p>
+                    </div>
+                    <div class="json-input-container">
+                        <textarea 
+                            class="json-textarea" 
+                            id="wrapup-json-input"
+                            placeholder='Paste your wrap-up JSON here...
+
+Example:
+{
+  "date": "2025-08-21",
+  "studied": ["DT: Charitable Trust concepts"],
+  "time_spent_minutes": 126,
+  "screen_time_spent_minutes": 30,
+  "mistakes": ["Skipped breakfast"],
+  "insights": ["Morning study sessions are most productive"],
+  "recommendations": ["Maintain consistent meal times"],
+  "study_vs_phone_analysis": "Good ratio: 126 min study vs 30 min phone time",
+  "motivational_note": "Solid progress today!"
+}'></textarea>
+                        <div class="json-controls">
+                            <button class="btn btn--primary" id="parse-wrapup-json">
+                                Parse & Analyze
+                            </button>
+                            <button class="btn btn--outline" id="validate-wrapup-json">
+                                Validate JSON
+                            </button>
+                        </div>
+                        <div class="json-feedback" id="wrapup-json-feedback"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analysis Tab -->
+        <div class="tab-content" id="analysis-tab">
+            <div class="analysis-header">
+                <h2>📊 Performance Analysis</h2>
+                <div class="analysis-controls">
+                    <select class="form-control" id="analysis-period">
+                        <option value="today">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="analysis-grid">
+                <!-- Key Metrics -->
+                <div class="analysis-card metrics-card">
+                    <h4>📈 Key Metrics</h4>
+                    <div class="metrics-grid">
+                        <div class="metric-item">
+                            <div class="metric-value" id="total-study-time">0h</div>
+                            <div class="metric-label">Study Time</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-value" id="screen-time">0h</div>
+                            <div class="metric-label">Screen Time</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-value" id="productivity-ratio">0:0</div>
+                            <div class="metric-label">Study:Phone Ratio</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-value" id="task-completion">0%</div>
+                            <div class="metric-label">Task Completion</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Goal Alignment -->
+                <div class="analysis-card alignment-card">
+                    <h4>🎯 Goal Alignment</h4>
+                    <div class="alignment-status" id="alignment-status">
+                        <div class="alignment-indicator neutral" id="alignment-indicator"></div>
+                        <div class="alignment-text" id="alignment-text">Analyzing your performance...</div>
+                    </div>
+                    <div class="alignment-details" id="alignment-details">
+                        <p>Complete your wrap-up to see detailed alignment analysis.</p>
+                    </div>
+                </div>
+
+                <!-- Time Distribution Chart -->
+                <div class="analysis-card chart-card">
+                    <h4>⏱️ Time Distribution</h4>
+                    <div class="chart-container" style="position: relative; height: 300px;">
+                        <canvas id="time-chart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Insights & Recommendations -->
+                <div class="analysis-card insights-card">
+                    <h4>💡 Insights & Recommendations</h4>
+                    <div class="insights-container">
+                        <div class="insights-section">
+                            <h5>🔍 Key Insights</h5>
+                            <ul class="insights-list" id="insights-list">
+                                <li>Complete your daily wrap-up to see personalized insights</li>
+                            </ul>
+                        </div>
+                        <div class="recommendations-section">
+                            <h5>📋 Recommendations</h5>
+                            <ul class="recommendations-list" id="recommendations-list">
+                                <li>Start planning your day to get tailored recommendations</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Study vs Phone Analysis -->
+                <div class="analysis-card comparison-card">
+                    <h4>📱 Study vs Screen Time</h4>
+                    <div class="comparison-visual" id="comparison-visual">
+                        <div class="comparison-bar">
+                            <div class="study-bar" id="study-bar" style="width: 0%">
+                                <span class="bar-label">Study</span>
+                            </div>
+                            <div class="phone-bar" id="phone-bar" style="width: 0%">
+                                <span class="bar-label">Phone</span>
+                            </div>
+                        </div>
+                        <div class="comparison-analysis" id="comparison-analysis">
+                            <p>Add your wrap-up data to see the analysis.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Motivational Section -->
+                <div class="analysis-card motivation-card">
+                    <h4>🚀 Daily Motivation</h4>
+                    <div class="motivation-content" id="motivation-content">
+                        <blockquote class="motivational-quote" id="motivational-quote">
+                            "The best time to plant a tree was 20 years ago. The second best time is now."
+                        </blockquote>
+                        <div class="motivation-note" id="motivation-note">
+                            Start your planning journey today!
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Task Modal -->
+    <div class="modal hidden" id="task-modal">
+        <div class="modal-overlay" id="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Add Time Slot</h3>
+                <button class="modal-close" id="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="task-form">
+                    <div class="form-group">
+                        <label class="form-label" for="task-title">Task/Focus</label>
+                        <input type="text" class="form-control" id="task-title" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="start-time">Start Time</label>
+                            <input type="time" class="form-control" id="start-time" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="end-time">End Time</label>
+                            <input type="time" class="form-control" id="end-time" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="task-domain">Domain</label>
+                            <select class="form-control" id="task-domain">
+                                <option value="Study">Study</option>
+                                <option value="You">You</option>
+                                <option value="Work">Work</option>
+                                <option value="Personal">Personal</option>
+                                <option value="Health">Health</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="task-priority">Priority</label>
+                            <select class="form-control" id="task-priority">
+                                <option value="High">High</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Low">Low</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="task-notes">Notes (Optional)</label>
+                        <textarea class="form-control" id="task-notes" rows="2"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn--outline" id="modal-cancel">Cancel</button>
+                <button type="submit" class="btn btn--primary" id="modal-save" form="task-form">Save Time Slot</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Modal -->
+    <div class="modal hidden" id="export-modal">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Export JSON Data</h3>
+                <button class="modal-close" id="export-modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="export-options">
+                    <div class="form-group">
+                        <label class="form-label">Select Data to Export:</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="export-plan" checked> Current Day Plan
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="export-wrapup"> Latest Wrap-up Data
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="export-output">
+                    <label class="form-label" for="export-textarea">Exported JSON:</label>
+                    <textarea class="json-textarea readonly" id="export-textarea" readonly></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn--outline" id="export-copy">📋 Copy to Clipboard</button>
+                <button type="button" class="btn btn--primary" id="export-close">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
